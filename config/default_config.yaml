@@ -1,0 +1,110 @@
+# Default Configuration for Multimodal RAG System
+
+# Model Configuration
+models:
+  # Embedding model (2B recommended for balance of speed and accuracy)
+  embedding:
+    path: "Qwen/Qwen3-VL-Embedding-2B"
+    max_length: 8192
+    # For local models, use: "./models/Qwen3-VL-Embedding-2B"
+
+  # Reranker model (optional, set to null to disable)
+  reranker:
+    path: "Qwen/Qwen3-VL-Reranker-2B"
+    max_length: 8192
+    # Set to null to disable: path: null
+
+  # Optional: 8B models for better accuracy (requires more GPU memory)
+  # embedding_8b:
+  #   path: "Qwen/Qwen3-VL-Embedding-8B"
+  # reranker_8b:
+  #   path: "Qwen/Qwen3-VL-Reranker-8B"
+
+# System Configuration
+system:
+  use_gpu: true
+  device: "cuda"  # or "cpu"
+
+  # GPU memory optimization
+  torch_dtype: "bfloat16"  # or "float16", "float32"
+  # attn_implementation: "flash_attention_2"  # Uncomment for Flash Attention
+
+# Vector Store Configuration
+vector_store:
+  use_gpu: true
+  save_directory: "./saved_rag"
+
+# Retrieval Configuration
+retrieval:
+  # Number of results to return
+  k: 5
+
+  # Use reranker for better accuracy
+  use_reranker: true
+
+  # Number of candidates to retrieve before reranking
+  # Set to k * 3 for good balance
+  rerank_top_k: 15
+
+# Document Processing
+documents:
+  # Batch size for embedding generation
+  batch_size: 8
+
+  # Show progress during processing
+  show_progress: true
+
+# Image Processing
+images:
+  min_pixels: 4096
+  max_pixels: 1843200  # ~1280x1440
+
+# Video Processing
+videos:
+  fps: 1.0
+  max_frames: 64
+  total_pixels: 7864320
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# Performance Profiles
+profiles:
+  # Minimal profile (8GB GPU)
+  minimal:
+    models:
+      embedding:
+        path: "Qwen/Qwen3-VL-Embedding-2B"
+      reranker:
+        path: "Qwen/Qwen3-VL-Reranker-2B"
+    system:
+      torch_dtype: "float16"
+    documents:
+      batch_size: 2
+
+  # Balanced profile (16GB GPU)
+  balanced:
+    models:
+      embedding:
+        path: "Qwen/Qwen3-VL-Embedding-2B"
+      reranker:
+        path: "Qwen/Qwen3-VL-Reranker-2B"
+    system:
+      torch_dtype: "bfloat16"
+    documents:
+      batch_size: 8
+
+  # High performance profile (24GB+ GPU)
+  high_performance:
+    models:
+      embedding:
+        path: "Qwen/Qwen3-VL-Embedding-8B"
+      reranker:
+        path: "Qwen/Qwen3-VL-Reranker-8B"
+    system:
+      torch_dtype: "bfloat16"
+      attn_implementation: "flash_attention_2"
+    documents:
+      batch_size: 16

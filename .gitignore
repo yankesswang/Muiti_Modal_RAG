@@ -1,0 +1,11 @@
+node_modules/
+backend_uploads/
+__pycache__/
+.DS_Store
+.env
+.vscode/
+*.log
+dist/
+coverage/
+.idea/
+*.swp
